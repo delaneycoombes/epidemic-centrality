@@ -1,7 +1,5 @@
-import argparse
 import matplotlib.pyplot as plt
 import networkx as nx
-import numpy as np
 import pandas as pd
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.lines import Line2D
@@ -30,7 +28,7 @@ def graph_contact_network(G, pos, filename="figures/contact_network.png"):
     colors = [class_colors[G.nodes[n]["student_class"]] for n in nodes]
 
     # create figure and networkx graph
-    fig, ax = plt.subplots(figsize=(9, 9))
+    fig, ax = plt.subplots(figsize=(6, 6))
     nx.draw_networkx(G, pos=pos, ax=ax, with_labels=False, nodelist=nodes,
                      node_color=colors, node_size=40, edgecolors="k",
                      linewidths=0.4, width=0.4, edge_color="0.7")
@@ -52,9 +50,9 @@ def graph_contact_network(G, pos, filename="figures/contact_network.png"):
 def animate_contact_network(G, events, pos):
     # To - do
 
-    # animation settings (one frame every 5 min, shown 10 frames per sec)
-    step = 1800
-    fps = 10
+    # animation settings (one frame every 15 min, shown 10 frames per sec)
+    step = 900
+    fps = 2
 
     # color nodes by class
     class_colors = class_color(G)
@@ -66,7 +64,8 @@ def animate_contact_network(G, events, pos):
     ends = events["end_time"].to_numpy()
     first_time = int(starts.min())
     times = [t for t in range(first_time, int(ends.max()) + 1, step)
-             if ((starts <= t) & (t < ends)).any()]
+             if ((starts < t + step) & (ends > t)).any()]
+    print("frames:", len(times))
 
     # create figure
     fig, ax = plt.subplots(figsize=(6, 6), dpi=70)
@@ -74,7 +73,9 @@ def animate_contact_network(G, events, pos):
     def draw(frame):
         # draw one frame
         t = times[frame]
-        H = graph_at_time(G, events, t)
+        active = events[(starts < t + step) & (ends > t)]
+        H = G.copy()
+        H.add_edges_from(zip(active["i"].astype(int), active["j"].astype(int)))
 
         ax.clear()
         nx.draw_networkx(H, pos=pos, ax=ax, with_labels=False, nodelist=nodes,
