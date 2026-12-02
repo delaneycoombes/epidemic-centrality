@@ -32,7 +32,7 @@ def create_contact_events(contacts_path="data/contact_list_highschool_2012.csv",
     # for a pair's first snapshot, non-contact time is NaN
     non_contact_time = contacts.groupby(["smaller_id", "larger_id"])["t"].diff() - 20
 
-    # create new row in df to give each contact a number
+    # create new column in df to give each contact a number
     # (consecutive contacts recieve the same number)
     contacts["contact"] = (non_contact_time.isna() | (non_contact_time > max_break)).cumsum()
     
@@ -95,7 +95,7 @@ def graph_at_time(G, events, time):
     # return networkx graph at the given time
     return H
 
-def graph_over_time(G, events, start, event, step):
+def graph_over_time(G, events, start, end, step):
     # TO - DO
 
     # retrieve edge_changes() table of edge additions and removals
@@ -114,11 +114,11 @@ def graph_over_time(G, events, start, event, step):
     k = 0
 
     # filter through all times
-    for time in range(first_time, last_time + 1, step):
+    for time in range(int(start), int(end) + 1, step):
         # apply changes at the time they occur
         while k < len(times) and times[k] <= time:
             if actions[k] == "add":
-                H.add_edge(int(ids_i[k]), int(ids_j{k}))
+                H.add_edge(int(ids_i[k]), int(ids_j[k]))
             else:
                 H.remove_edge(int(ids_i[k]), int(ids_j[k]))
             # increase counter
