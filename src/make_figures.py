@@ -91,3 +91,16 @@ def animate_contact_network(G, events, pos):
     anim = FuncAnimation(fig, draw, frames=len(times), interval=1000 / fps)
     anim.save("figures/contact_network.gif", writer=PillowWriter(fps=fps))
     plt.close(fig)
+
+# code that only runs when this file is directly executed
+if __name__ == "__main__":
+    # static network (weighted, aggregated) and dynamic network (nodes + events)
+    G_static = create_contact_network()
+    G_nodes, events = create_contact_events()
+
+    # fixed layout for every figure
+    pos = nx.spring_layout(G_static, weight="weight", seed=42)
+    pd.DataFrame(pos, index=["x", "y"]).T.to_csv("figures/layout.csv")
+
+    graph_contact_network(G_static, pos)
+    animate_contact_network(G_nodes, events, pos)
