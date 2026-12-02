@@ -6,7 +6,7 @@ import pandas as pd
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.lines import Line2D
 from contact_network import create_contact_network
-from dynamic_contact_network import create_contact_events, graph_at_time
+from dynamic_contact_network import create_contact_events
 
 
 def class_color(G):
@@ -53,7 +53,7 @@ def animate_contact_network(G, events, pos):
     # To - do
 
     # animation settings (one frame every 5 min, shown 10 frames per sec)
-    step = 300
+    step = 1800
     fps = 10
 
     # color nodes by class
@@ -69,7 +69,7 @@ def animate_contact_network(G, events, pos):
              if ((starts <= t) & (t < ends)).any()]
 
     # create figure
-    fig, ax = plt.subplots(figsize=(7, 7), dpi=100)
+    fig, ax = plt.subplots(figsize=(6, 6), dpi=70)
 
     def draw(frame):
         # draw one frame
@@ -79,7 +79,7 @@ def animate_contact_network(G, events, pos):
         ax.clear()
         nx.draw_networkx(H, pos=pos, ax=ax, with_labels=False, nodelist=nodes,
                          node_color=colors, node_size=40, edgecolors="k",
-                         linewidths=0.3, width=2, edge_color="tab:red")
+                         linewidths=0.3, width=1, edge_color="tab:red")
 
         # day number and time into that day, from the first contact
         elapsed = t - first_time
@@ -91,3 +91,15 @@ def animate_contact_network(G, events, pos):
     anim = FuncAnimation(fig, draw, frames=len(times), interval=1000 / fps)
     anim.save("figures/contact_network.gif", writer=PillowWriter(fps=fps))
     plt.close(fig)
+
+# code that only runs when this file is directly executed
+if __name__ == "__main__":
+    # static network (weighted, aggregated) and dynamic network (nodes + events)
+    G_static = create_contact_network()
+    G_nodes, events = create_contact_events()
+
+    # fixed layout for every figure
+    pos = nx.spring_layout(G_static, weight="weight", seed=42)
+
+    graph_contact_network(G_static, pos)
+    animate_contact_network(G_nodes, events, pos)
