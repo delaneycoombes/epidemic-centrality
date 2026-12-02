@@ -57,8 +57,25 @@ def create_contact_events(contacts_path="data/contact_list_highschool_2012.csv",
     
     # return network nodes and contact events df
     return G, events
-                                              
 
+
+def edge_changes(events):
+    # TO - DO
+
+    # create df for edges to be added (when a contact starts)
+    add_edges = pd.DataFrame({"time": events["start_time"], "action": "add",
+                              "i": events["i"], "j": events["j"]})
+
+    # create df from edges to be removed (when a contact ends)
+    remove_edges = pd.DataFrame({"time": events["end_time"], "action": "remove",
+                                 "i": events["i"], "j": events["j"]})
+
+    # combine dataframes so removals are first when a time is shared, and sort by time
+    changes = pd.concat([remove_edges, add_edges])
+    changes= changes.sort_values("time", kind="stable")
+
+    # return df of time ordered tabled of edge changes (additions and removals)
+    return changes.reset_index(drop=True)
 
 
 
