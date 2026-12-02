@@ -78,7 +78,20 @@ def edge_changes(events):
     return changes.reset_index(drop=True)
 
 
+def graph_at_time(G, events, time):
+    # TO - DO
 
+    # create a copy of graph G (nodes only)
+    H = G.copy()
 
+    # identify active contacts at the given time
+    active_contacts = events[(events["start_time"] <= time) & (time < events["end_time"])]
 
+    # add the edge for each active contact
+    for i, j, start_time, end_time in active_contacts[["i", "j", "start_time",
+                                                       "end_time"]].itertuples(index=False):
+        H.add_edge(int(i), int(j), start_time=int(start_time), end_time=int(end_time))
+
+    # return networkx graph at the given time
+    return H
 
