@@ -1,8 +1,12 @@
+import matplotlib
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 import networkx as nx
 import pandas as pd
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.lines import Line2D
+from scipy.stats import spearmanr
 from contact_network import create_contact_network
 from dynamic_contact_network import create_contact_events
 
@@ -92,6 +96,32 @@ def animate_contact_network(G, events, pos):
     anim = FuncAnimation(fig, draw, frames=len(times), interval=1000 / fps)
     anim.save("figures/contact_network.gif", writer=PillowWriter(fps=fps))
     plt.close(fig)
+
+
+def plot_centrality_vs_outbreak(table, outcome="mean_outbreak",
+                                filename="figures/centrality_vs_outbreak.png"):
+    # to - do
+
+    # map columns to y-axis label
+    labels = {"mean_outbreak": "Mean outbreak size (nodes infected)",
+          "p_large": "P(large outbreak)"}
+
+    # create figure
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
+
+    # loop through centrality panels to assign spearman correlation (rho) and plot
+    for ax, measure in zip(axes, ["degree", "harmonic", "eigenvector"]):
+        rho, p = spearmanr(table[measure], table[outcome])
+        ax.scatter(table[measure], table[outcome], s=20, alpha=0.7)
+        ax.set_xlabel(measure.capitalize() + " centrality")
+        ax.set_title(f"Spearman rho = {rho:.2f}")
+
+    # format figure
+    axes[0].set_ylabel(labels[outcome])
+    fig.tight_layout()
+    fig.savefig(filename, dpi=200)
+    plt.close(fig)
+    return filename
 
 # code that only runs when this file is directly executed
 if __name__ == "__main__":
