@@ -100,10 +100,6 @@ if __name__ == "__main__":
 
     # fixed layout for every figure
     pos = nx.spring_layout(G_static, weight="weight", seed=42)
-<<<<<<< HEAD
-    pd.DataFrame(pos, index=["x", "y"]).T.to_csv("figures/layout.csv")
-=======
->>>>>>> graph-contact-network
 
     graph_contact_network(G_static, pos)
     animate_contact_network(G_nodes, events, pos)
