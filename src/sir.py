@@ -1,17 +1,20 @@
 import random
 
 
-def run_sir(G, index, beta, gamma, seed=None):
+def run_sir(G, index, beta, gamma, immune=()):
     """Run a single SIR outbreak on the static weighted contact
        network created from the data.
 
        Parameters
 
     """
-    rng = random.Random(seed)
     
     # define model states: 0=S, 1=I, 2=R
     state = {v: 0 for v in G.nodes()}
+
+    # immune nodes start as R
+    for v in immune:
+        state[v] = 2
     
     # initiate the outbreak and record infection time
     state[index] = 1
@@ -33,7 +36,7 @@ def run_sir(G, index, beta, gamma, seed=None):
             for u in G.neighbors(v):
                 if state[u] == 0 and u not in new_i and random.random() < beta:
                     new_i.add(u)
-            if rng.random() < gamma:
+            if random.random() < gamma:
                 new_r.add(v)
 
         # apply the new infections and recoveries
@@ -46,3 +49,9 @@ def run_sir(G, index, beta, gamma, seed=None):
         
     # return infection times
     return xt
+
+
+def outbreak_size(G, index, beta, gamma, immune=()):
+    """Identify the number of nodes ever infected, including the starting node."""
+    return len(run_sir(G, index, beta, gamma, immune))
+
