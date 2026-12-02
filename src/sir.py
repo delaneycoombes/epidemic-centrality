@@ -1,14 +1,15 @@
 import random
 
 
-def run_sir(G, index, beta, gamma):
+def run_sir(G, index, beta, gamma, seed=None):
     """Run a single SIR outbreak on the static weighted contact
        network created from the data.
 
        Parameters
 
     """
-
+    rng = random.Random(seed)
+    
     # define model states: 0=S, 1=I, 2=R
     state = {v: 0 for v in G.nodes()}
     
@@ -32,7 +33,7 @@ def run_sir(G, index, beta, gamma):
             for u in G.neighbors(v):
                 if state[u] == 0 and u not in new_i and random.random() < beta:
                     new_i.add(u)
-            if random.random() < gamma:
+            if rng.random() < gamma:
                 new_r.add(v)
 
         # apply the new infections and recoveries
