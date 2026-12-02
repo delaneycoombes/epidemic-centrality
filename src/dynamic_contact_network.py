@@ -95,3 +95,66 @@ def graph_at_time(G, events, time):
     # return networkx graph at the given time
     return H
 
+def graph_over_time(G, events, start, event, step):
+    # TO - DO
+
+    # retrieve edge_changes() table of edge additions and removals
+    changes = edge_changes(events)
+
+    # seperate columns from edge changes 
+    times = changes["time"].tolist()
+    actions = changes["action"].tolist()
+    ids_i = changes["i"].tolist()
+    ids_j = changes["j"].tolist()
+
+    #  create a copy of graph G (nodes only)
+    H = G.copy()
+
+    # initalize change implementation counter
+    k = 0
+
+    # filter through all times
+    for time in range(first_time, last_time + 1, step):
+        # apply changes at the time they occur
+        while k < len(times) and times[k] <= time:
+            if actions[k] == "add":
+                H.add_edge(int(ids_i[k]), int(ids_j{k}))
+            else:
+                H.remove_edge(int(ids_i[k]), int(ids_j[k]))
+            # increase counter
+            k += 1
+        yield time, H
+
+# code that only runs when this file is directly executed
+if __name__ == "__main__":
+    # command line reader for data
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--contacts",
+                        default="data/contact_list_highschool_2012.csv",
+                        help="SocioPatterns 2012 contact list")
+    parser.add_argument("--metadata",
+                        default="data/metadata_highschool_2012.txt",
+                        help="SocioPatterns 2012 metadata")
+    parser.add_argument("--max_break", type=int, default=0,
+                        help="longest non-contact time (s) that still counts as one contact")
+    args = parser.parse_args()
+
+    # create contact events and edge changes, then print summary
+    G, events = create_contact_events(args.contacts, args.metadata, args.max_break)
+    changes = edge_changes(events)
+    print("Nodes:", G.number_of_nodes())
+    print("Contacts (events):", len(events))
+    print("Edge changes:", len(changes))
+    print("Total contact time (s):", events["duration"].sum())
+
+    # snapshot at the first contact's start time
+    first_time = int(events["start_time"].min())
+    H = graph_at_time(G, events, first_time)
+    print("Snapshot at", first_time, "- nodes:", H.number_of_nodes(),
+          "edges:", H.number_of_edges())
+
+    # step through the first hour in 60 s steps, tracking the busiest moment
+    max_edges = 0
+    for time, H in graph_over_time(G, events, first_time, first_time + 3600, 60):
+        max_edges = max(max_edges, H.number_of_edges())
+    print("Max edges at one time in first hour:", max_edges)
