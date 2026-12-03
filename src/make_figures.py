@@ -123,6 +123,38 @@ def plot_centrality_vs_outbreak(table, outcome="mean_outbreak",
     plt.close(fig)
     return filename
 
+
+def plot_vaccination(csv_path="results/vaccination.csv",
+                     filename="figures/vaccination.png"):
+    # to - do
+
+    table = pd.read_csv(csv_path)
+
+    # assign colors and line styles to vaccination strategies
+    styles = {"degree":        {"color": "tab:blue",   "ls": "-"},
+              "harmonic":      {"color": "tab:orange", "ls": "-"},
+              "eigenvector":   {"color": "tab:green",  "ls": "-"},
+              "strength":      {"color": "tab:purple", "ls": "-"},
+              "random":        {"color": "gray",       "ls": "--"},
+              "lowest_degree": {"color": "black",      "ls": ":"}}
+
+    # create plot
+    fig, ax = plt.subplots(figsize=(6, 4.5))
+    for strategy, style in styles.items():
+        rows = table[table["strategy"] == strategy].sort_values("k")
+        ax.plot(rows["k"], rows["mean_outbreak"], marker="o", label=strategy, **style)
+
+    # format figure
+    ax.set_xlabel("Number vaccinated (k)")
+    ax.set_ylabel("Mean outbreak size (students infected)")
+    ax.set_title("Targeted vaccination vs. random")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(filename, dpi=200)
+    plt.close(fig)
+    return filename
+    
+
 # code that only runs when this file is directly executed
 if __name__ == "__main__":
     # static network (weighted, aggregated) and dynamic network (nodes + events)
@@ -134,3 +166,11 @@ if __name__ == "__main__":
 
     graph_contact_network(G_static, pos)
     animate_contact_network(G_nodes, events, pos)
+
+    # results figures, drawn from the saved CSV files
+    table = pd.read_csv("results/outbreak_sizes.csv")
+    plot_centrality_vs_outbreak(table, "mean_outbreak",
+                                "figures/centrality_vs_outbreak.png")
+    plot_centrality_vs_outbreak(table, "p_large",
+                                "figures/centrality_vs_p_large.png")
+    plot_vaccination()
