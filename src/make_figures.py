@@ -54,9 +54,9 @@ def graph_contact_network(G, pos, filename="figures/contact_network.png"):
 def animate_contact_network(G, events, pos):
     # To - do
 
-    # animation settings (one frame every 15 min, shown 2 frames per sec)
+    # animation settings (one frame every 15 min, show 5 frames per sec)
     step = 900
-    fps = 2
+    fps = 5
 
     # color nodes by class
     class_colors = class_color(G)
