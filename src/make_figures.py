@@ -12,7 +12,18 @@ from dynamic_contact_network import create_contact_events
 
 
 def class_color(G):
-    # TO - DO
+    """Assign a designated color to each class to color nodes in graphs.
+
+    Parameters
+    ----------
+    G : networkx.Graph
+        Graph of nodes with attached student_class attributes
+
+    Returns
+    ----------
+    colors : dict
+        {class name: RGBA color}.
+    """
 
     # identify all unique classes
     class_of = nx.get_node_attributes(G, "student_class")   # {node: class}
@@ -24,7 +35,22 @@ def class_color(G):
 
 
 def graph_contact_network(G, pos, filename="figures/contact_network.png"):
-    # To - Do
+    """Draw the static contact network with nodes colored by class"
+
+    Parameters
+    ----------
+    G : networkx.Graph
+        Static contact network of the dataset
+    pos : dict
+        {node: (x, y)} layout of nodes 
+    filename : str
+        Output image path to figures folder
+
+    Returns
+    ----------
+    filename : str
+        Path of the saved image
+    """
 
     # color nodes by class
     class_colors = class_color(G)
@@ -52,7 +78,26 @@ def graph_contact_network(G, pos, filename="figures/contact_network.png"):
 
 
 def animate_contact_network(G, events, pos):
-    # To - do
+    """Animate the dynamic contact network.
+
+    Each frame represents a 15-minute window and displays contacts within it, with
+    all students in fixed positions and colored by class. Edges appear and disappear
+    as the frames change, and no contact frames are skipped.
+
+    Parameters
+    ----------
+    G : networkx.Graph
+        Node only graph from create_contact_events
+    events : pandas.DataFrame
+        Contact events table from create_contact_events
+    pos : dict
+        {node: (x, y)} layout of nodes 
+
+    Returns
+    ----------
+    filename : str
+        Path of the saved image
+    """
 
     # animation settings (one frame every 15 min, show 5 frames per sec)
     step = 900
@@ -100,8 +145,27 @@ def animate_contact_network(G, events, pos):
 
 def plot_centrality_vs_outbreak(table, outcome="mean_outbreak",
                                 filename="figures/centrality_vs_outbreak.png"):
-    # to - do
+    """Create scatter plot of each centrality measurement against its outbeak results.
 
+    Draws three side-by-side graphs for degree, harmoic, and eigenvector centrality with each
+    dot on the graph representing a student as the index case. The graph also displays the Spearman
+    rank correlation between that centrality and the outcome.
+
+    Parameters
+    ----------
+    table : pandas.DataFrame
+        One row per student with columns for degree, harmonic, eigenvector, mean_outbreak, and p_large.
+    outcome : str
+        Column to plot of the y-axis: mean_outbreak or p_large
+    filename : str
+        Output image path
+
+    Returns
+    ----------
+    filename : str
+        Path of the saved image
+    """
+    
     # map columns to y-axis label
     labels = {"mean_outbreak": "Mean outbreak size (nodes infected)",
           "p_large": "P(large outbreak)"}
@@ -126,7 +190,25 @@ def plot_centrality_vs_outbreak(table, outcome="mean_outbreak",
 
 def plot_vaccination(csv_path="results/vaccination.csv",
                      filename="figures/vaccination.png"):
-    # to - do
+    """Create plots of the mean outbreak size against the number of students vaccinated.
+
+    The graph displays one line per each vaccination strategy: degree, harmonic, eigenvector,
+    strength, the random baseline (dashed gray) and the lowest degree for a negative control
+    (dotted black).
+
+    Parameters
+    ----------
+    csv_path : str
+        Vaccination results with columns for strategy, k, mean_outbreak and p_large from run_simulation.py
+        or vaccination.py
+    filename : str
+        Output image path
+
+    Returns
+    ----------
+    filename : str
+        Path of the saved image
+    """
 
     table = pd.read_csv(csv_path)
 

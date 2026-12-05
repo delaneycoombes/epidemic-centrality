@@ -4,7 +4,20 @@ from contact_network import create_contact_network
 
 
 def compute_centralities(G):
-    # to - do
+    """Compute centrality measurements of degree, harmonic, and eigenvector centrality for 
+    every node in the network. This is a simple network being considered, so edge weights are
+    ignored.
+
+    Parameter
+    ----------
+    G : networkx.Graph
+        Simple unweighted contact network graph for the dataset
+
+    Returns
+    ----------
+    centrality : pandas.DataFrame
+        One row per node in the network with columns for node, degree, harmonic, and eigenvector centrality.
+    """   
 
     # calculate degree for each node
     degree = dict(G.degree())

@@ -7,7 +7,20 @@ from sir import outbreak_size
 
 
 def rank_nodes(G):
-    # to - do
+    """Rank students for each of the desired vaccination strategies of higest degree,
+    harmonic, eigenvecor, and strength (total contact time per node). Then also random
+    and lowest degree for some control groups.
+
+    Parameters
+    ----------
+    G : networkx.Graph
+        Weighted contact network of the dataset.
+
+    Returns
+    ----------
+    rankings : dict
+        {strategy: list of nodes}, with the first node to be vaccinated listed first.
+    """
 
     # create df of centrality measurements
     table = compute_centralities(G)
@@ -30,7 +43,31 @@ def rank_nodes(G):
 
 
 def simulate_vaccination(G, rankings, k_values, beta, gamma, trials):
-    # to - do
+    """Simulate the outbreak of an infectious disease after vaccinating a set number, k,
+    of students under each strategy.
+
+    Vaccinated students start in the "recovered" state. Each outbreak simulation starts at
+    a random unvaccinated student in the network.
+
+    Parameters
+    ----------
+    G : networkx.Graph
+        Contact network of the dataset.
+    rankings : dict
+        Ouput of nodes ranked by vaccination strategy in rank_nodes
+    k_values : list of int
+        Set number of students to vaccinate in each simulation for all strategies
+    beta, gamma : float
+        SIR transmission and recovery probabilities that were set for entire project
+    trials : int
+        Number of outbreaks per strategy and value of k
+
+    Returns
+    ----------
+    results : pandas.DataFrame
+        One row per strategy and k with columns for strategy, k, mean_outbreak, p_large (probability
+        of an outbreak infecting over 10% of nodes)
+    """
 
     nodes = list(G.nodes())
     large_cutoff = 0.1 * len(nodes)
