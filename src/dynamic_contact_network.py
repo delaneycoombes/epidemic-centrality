@@ -6,7 +6,32 @@ import pandas as pd
 def create_contact_events(contacts_path="data/contact_list_highschool_2012.csv",
                           metadata_path="data/metadata_highschool_2012.txt",
                           max_break=0):
-    # TO DO - 
+    """Create the nodes and edges, contact events, of a dynamic contact network for
+    the 2012 dataset of students in the SocioPatterns "High school dynamic networks".
+
+    Any consecutive 20-second snapshots of a single pair's connection are merged into a
+    single contact with one start and end time. However, a pair that separates meets again
+    has multiple contacts.
+
+    Parameters
+    ----------
+    contacts_path : str
+        Location to datafile that contains the network's contact list with columns t, i, j, Ci,Cj.
+        Each row represents one time interval [t - 20s, t] in which students i and j were in contact      
+    metadata_path : str
+        Location to datafile that contains metadata for each student with columns i, Ci, Gi (student
+        ID, class, gender).
+    max_break : int
+        The longest non-contact time (sec) that still counts for the same contact. A value of 0
+        means that the snapshots are strictly consecutive.
+
+    Returns
+    -------
+    G : networkx.Graph
+        Students are nodes, containing their metadata of student_class and student_gender, with no edges.
+    events : pandas.DataFrame
+        One row per contact with columns i, j (i < j), start_time, end_time, and duration.
+    """
 
     # read the contact list and metadata into pandas df
     
@@ -60,7 +85,23 @@ def create_contact_events(contacts_path="data/contact_list_highschool_2012.csv",
 
 
 def edge_changes(events):
-    # TO - DO
+    """Convert the events table from create_contact_events into a table of event
+    changes ordered by time.
+
+    Every contact adds its espective edge at start_time and removes it at end_time.
+    At common times, the removals occur before additions.
+
+    Parameters
+    ----------
+    events : pandas.DataFrame
+        Contact events table from create_contact_events.
+
+    Returns
+    -------
+    changes : pandas.DataFrame
+        Columns time, action ("add" or "remove"), i, j, sorted by time. This has exactly
+        twice as many rows as events.
+    """
 
     # create df for edges to be added (when a contact starts)
     add_edges = pd.DataFrame({"time": events["start_time"], "action": "add",
@@ -79,7 +120,27 @@ def edge_changes(events):
 
 
 def graph_at_time(G, events, time):
-    # TO - DO
+    """Returns a snapshot of the network at one specific moment in time.
+
+    A contact is active from its start_time up to, but not including the end_time. 
+    All nodes remain present at all times, and only the edges change with time.
+
+    Parameters
+    ----------
+    G : networkx.Graph
+        The node-only, students, graph from create_contact_events.
+    events : pandas.DataFrame
+        The contact events table from create_contact_events.
+    time : int
+        Desired graph time point in UNIX time in seconds.
+
+    Returns
+    ----------
+    H : networkx.Graph
+        Copy of networkx.Graph G with an edge (attributes, start_time, end_time) for
+        each active contact at the given time.
+
+    """
 
     # create a copy of graph G (nodes only)
     H = G.copy()
@@ -96,8 +157,28 @@ def graph_at_time(G, events, time):
     return H
 
 def graph_over_time(G, events, start, end, step):
-    # TO - DO
+    """Step through times, add and remove edges as the contacts start
+    and end. 
 
+    Parameters
+    ----------
+    G : networkx.Graph
+        A node-only graph of the network from create_contact_events.
+    events :  pandas.DataFrame
+        Contact events table from create_contact_events
+    start, end : int
+        First and last time in seconds to yield.
+    step : int
+        Time in seconds between the yielded times.
+
+    Yields
+    ----------
+    time : int
+        Current time.
+    H : networkx. Graph
+        Graph with all nodes, and an edge for every active contact at the given time.
+    """
+    
     # retrieve edge_changes() table of edge additions and removals
     changes = edge_changes(events)
 

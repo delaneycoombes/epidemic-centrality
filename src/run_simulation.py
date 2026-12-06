@@ -13,7 +13,22 @@ from make_figures import (graph_contact_network, animate_contact_network,
 
 
 def simulate_from_nodes(G, beta, gamma, runs):
-    # to - do
+    """Run many SIR outbreak simulations starting from every node as the index case.
+
+    Parameters
+    ----------
+    G : networkx.Graph
+        Contact network for the dataset
+    beta, gamma : float
+        SIR transmission and recovery probabilities set for project.
+    runs : int
+        Number of outbreaks per starting node as index case.
+
+    Returns
+    ----------
+    results : pandas.DataFrame
+        One row per node with columns for node, mean_outbreak and p_large.
+    """
 
     # identify the cutoff for large outbreaks (10% of students)
     large_cutoff = 0.1 * G.number_of_nodes()
