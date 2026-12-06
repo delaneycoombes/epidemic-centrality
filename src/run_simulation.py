@@ -6,6 +6,7 @@ from contact_network import create_contact_network
 from dynamic_contact_network import create_contact_events
 from centrality import compute_centralities
 from sir import outbreak_size
+from calibrate import calibrate_beta
 from vaccination import rank_nodes, simulate_vaccination
 from make_figures import (graph_contact_network, animate_contact_network,
                           plot_centrality_vs_outbreak, plot_vaccination)
@@ -39,6 +40,8 @@ if __name__ == "__main__":
                         help="outbreaks per starting node")
     parser.add_argument("--trials", type=int, default=2000,
                         help="outbreaks per strategy and k in the vaccination study")
+    parser.add_argument("--calibrate", action="store_true",
+                        help="print a beta calibration table before the main analysis")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--output", default="results/outbreak_sizes.csv")
     parser.add_argument("--vaccination_output", default="results/vaccination.csv")
@@ -48,6 +51,11 @@ if __name__ == "__main__":
 
     # network, centralities, and simulated outbreaks for every starting node
     G = create_contact_network()
+        if args.calibrate:
+        cal, threshold = calibrate_beta(G, [0.05, 0.06, 0.07, 0.08, 0.09],
+                                        args.gamma, 300)
+        print("Calibration (threshold beta ~", round(threshold, 4), ")")
+        print(cal.round(2).to_string(index=False))
     centrality = compute_centralities(G)
     outbreaks = simulate_from_nodes(G, args.beta, args.gamma, args.runs)
     table = centrality.merge(outbreaks, on="node")

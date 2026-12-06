@@ -1,7 +1,33 @@
 import random
+import pandas as pd
 from contact_network import create_contact_network
 from sir import outbreak_size
 
+
+def calibrate_beta(G, betas, gammma, runs):
+    """Estimate the outbreak size for several transmission probabilities to set
+    a beta value for my project. 
+
+    Each outbreak starts at a random node.
+
+    Parameters
+    ----------
+    G : networkx.Graph
+        Contact network for the dataset.
+    betas : list of float
+        Transmission probabilities to evaluate.
+    gamma : float
+        Recovery probability per step. Set value for project.
+    runs : int
+        Number of outbreaks per beta value.
+
+    Returns
+    -------
+    results : pandas.DataFrame
+        One row per beta with columns for beta, mean_fraction and p_large 
+    threshold : float
+        Approximate epidemic threshold for beta determined through calibration.
+    """
 # set infectiousness for one round, then recovered
 gamma = 1.0
 
