@@ -2,11 +2,33 @@ import random
 
 
 def run_sir(G, index, beta, gamma, immune=()):
-    """Run a single SIR outbreak on the static weighted contact
-       network created from the data.
+    """Run a single SIR outbreak on a static contact network.
 
-       Parameters
+    Each node begins as susceptible, except for the initial infected
+    node and any immune nodes. Infected nodes can transmit the disease
+    to susceptible neighbors with probability beta and recover with
+    probability gamma at each time step. State updates are synchronous.
 
+    Parameters
+    ----------
+    G : networkx.Graph
+        Static contact network representing individuals and their
+        connections.
+    index : int
+        Node ID of the initial infected individual (index case).
+    beta : float
+        Probability of disease transmission between connected nodes.
+    gamma : float
+        Probability that an infected node recovers at each time step.
+    immune : iterable, optional
+        Node IDs that begin in the recovered state and cannot be infected.
+        Defaults to an empty iterable.
+
+    Returns
+    -------
+    dict
+        Dictionary mapping each infected node ID to the time step at
+        which it was first infected, including the initial index case.
     """
     
     # define model states: 0=S, 1=I, 2=R
